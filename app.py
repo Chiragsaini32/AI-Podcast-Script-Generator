@@ -1,6 +1,3 @@
-
-  """AI Podcast Creator Studio"""
-
 import os
 import re
 from datetime import datetime
