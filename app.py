@@ -5,7 +5,7 @@ from datetime import datetime
 import streamlit as st
 from langchain_google_genai import ChatGoogleGenerativeAI
 
-MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash")
 
 st.set_page_config(page_title="AI Podcast Creator Studio", page_icon="🎙️", layout="wide")
 
