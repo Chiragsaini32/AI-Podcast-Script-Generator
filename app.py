@@ -1,4 +1,5 @@
-"""AI Podcast Creator Studio"""
+
+  """AI Podcast Creator Studio"""
 
 import os
 import re
@@ -7,7 +8,7 @@ from datetime import datetime
 import streamlit as st
 from langchain_google_genai import ChatGoogleGenerativeAI
 
-MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash")
+MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
 
 st.set_page_config(page_title="AI Podcast Creator Studio", page_icon="🎙️", layout="wide")
 
@@ -68,11 +69,11 @@ def refine_script():
     api_key = get_api_key()
 
     if not script:
-        st.session_state["message"] = "Pehle script generate karo."
+        st.session_state["message"] = "Generate a script first."
     elif not request:
-        st.session_state["message"] = "Batao kya improve karna hai."
+        st.session_state["message"] = "Tell me what you want to improve."
     elif not api_key:
-        st.session_state["message"] = "Sidebar me Gemini API key daalo."
+        st.session_state["message"] = "Enter your Gemini API key in the sidebar."
     else:
         prompt = (
             "Edit this podcast kit as per the request. Keep all sections and the same language. "
@@ -83,9 +84,9 @@ def refine_script():
             new_script = ask_gemini(prompt, api_key)
             if new_script:
                 st.session_state["script"] = new_script
-                st.session_state["message"] = "Script refine ho gayi."
+                st.session_state["message"] = "Script refined successfully."
             else:
-                st.session_state["message"] = "Model ne empty response diya, dobara try karo."
+                st.session_state["message"] = "The model returned an empty response. Please try again."
         except Exception as error:
             st.session_state["message"] = f"Refine failed: {error}"
 
@@ -111,10 +112,10 @@ with st.sidebar:
             st.session_state["history"] = []
             st.rerun()
     else:
-        st.caption("Abhi koi draft nahi hai.")
+        st.caption("No drafts yet.")
 
 st.title("🎙️ AI Podcast Creator Studio")
-st.write("Topic daalo aur script, title, description aur short clip ideas ek hi jagah pao.")
+st.write("Enter a topic and get a script, titles, description and short clip ideas in one place.")
 
 st.subheader("1. Episode details")
 with st.form("episode_form"):
@@ -148,29 +149,29 @@ with st.form("episode_form"):
 if generate:
     api_key = get_api_key()
     if not api_key:
-        st.warning("Sidebar me Gemini API key daalo.")
+        st.warning("Enter your Gemini API key in the sidebar.")
     elif not topic.strip():
-        st.warning("Pehle podcast topic daalo.")
+        st.warning("Please enter a podcast topic first.")
     elif mode == "Two-host conversation" and not (host1.strip() and host2.strip()):
-        st.warning("Dono hosts ke naam daalo.")
+        st.warning("Please enter both host names.")
     else:
         prompt = build_prompt(
             topic.strip(), audience, duration, tone, language,
             mode, host1.strip() or "Host 1", host2.strip() or "Host 2", points.strip(),
         )
         try:
-            with st.spinner("Script ban rahi hai..."):
+            with st.spinner("Generating your script..."):
                 result = ask_gemini(prompt, api_key)
             if result:
                 st.session_state["script"] = result
                 st.session_state["topic"] = topic.strip()
                 st.session_state["duration"] = duration
                 save_to_history(topic.strip(), result)
-                st.session_state["message"] = "Podcast kit ready hai. Download karne se pehle edit kar sakte ho."
+                st.session_state["message"] = "Your podcast kit is ready. You can edit it before downloading."
             else:
-                st.warning("Model ne empty response diya, dobara try karo.")
+                st.warning("The model returned an empty response. Please try again.")
         except Exception as error:
-            st.error(f"Gemini request fail ho gayi: {error}")
+            st.error(f"Gemini request failed: {error}")
 
 if st.session_state["message"]:
     st.info(st.session_state["message"])
@@ -219,4 +220,4 @@ if st.session_state["script"].strip():
         st.markdown(st.session_state["script"])
 
 st.divider()
-st.caption("Built with Python, Streamlit, LangChain and Google Gemini. Publish karne se pehle facts zaroor check karo.")
+st.caption("Built with Python, Streamlit, LangChain and Google Gemini. Always verify facts before publishing.")
